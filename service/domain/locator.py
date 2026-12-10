@@ -24,12 +24,23 @@ def search(db, data, snapshot=None):
     scope = semantics.scope(prepared)
     number = projection.generation(db, data.get('generation')) if snapshot is None else snapshot
     evidence = projection.view(db, number, scope)
+    indexed = db.execute('SELECT 1 FROM restriction_spatial WHERE generation<=? AND scope=? LIMIT 1',
+                         (number, scope)).fetchone()
+    if indexed is not None:
+        candidates = projection.spatial_candidates(db, number, scope, prepared['points'])
+        # Register circles carry no spatial row and must stay for coverage diagnostics;
+        # only restriction rows are narrowed by the bounding-box prefilter.
+        evidence = [row for row in evidence if row['kind'] == 'register' or row['id'] in candidates]
     response = semantics.search(evidence, prepared)
     limit = intake.integer(data.get('limit', 12), 'limit', 1, 30)
-    match_count = len(response['matches'])
+    # The authoritative head count is the number of distinct tree numbers: copied
+    # sheets describing the same tree must never inflate it. `match_count` mirrors
+    # that head count while `match_ids` still lists every supporting restriction row.
+    tree_count = response['tree_count']
     response['matches'] = response['matches'][:limit]
     response['match_ids'] = [item['id'] for item in response['matches']]
-    return {'generation': number, 'scope': scope, 'match_count': match_count, **response}
+    response['match_count'] = tree_count
+    return {'generation': number, 'scope': scope, 'match_count': tree_count, **response}
 
 
 def digest(response):

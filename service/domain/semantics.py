@@ -34,14 +34,18 @@ def clean(row):
             'until': end.isoformat(), 'plan': text(row.get('plan'), 'plan reference')}
 
 
-def query(data):
-    from .intake import calendar, identifier
-    route = data.get('alignment')
+def alignment_points(route):
     if not isinstance(route, list) or not 2 <= len(route) <= 24:
         raise ValueError('alignment requires 2–24 surveyed points')
     vertices = [xy(point) for point in route]
     if any(first == second for first, second in zip(vertices, vertices[1:])):
         raise ValueError('consecutive survey points must differ')
+    return vertices
+
+
+def query(data):
+    from .intake import calendar, identifier
+    vertices = alignment_points(data.get('alignment'))
     return {'scope': identifier(data.get('scope'), 'drainage project'), 'day': calendar(data.get('day'), 'day').isoformat(),
             'points': vertices}
 
@@ -83,6 +87,7 @@ def search(rows, q):
     aligned = list(zip(q['points'], q['points'][1:]))
     matches = []
     report = []
+    grazed = set()
     for tree, options in sorted(window_groups(selected).items()):
         requirements = [row for row in options if row['kind'] == 'register']
         actual = [row for row in options if row['kind'] == 'restriction']
@@ -92,9 +97,31 @@ def search(rows, q):
             crossing = [position for position, (a, b) in enumerate(aligned, 1)
                         if distance_sq(row['center'], a, b) <= row['radius_cm'] ** 2]
             if crossing:
+                # One tree may appear on several sheets (original plus copies); the same
+                # tree number grazing several alignment segments is still a single tree.
+                grazed.add(tree)
                 matches.append(dict(row, affected_segments=crossing))
-    state = 'restriction_coverage_incomplete' if report else ('work_buffer_intersected' if matches else 'work_alignment_outside_active_buffers')
-    return {'outcome': state, 'matches': matches, 'day': q['day'], 'incomplete_trees': report}
+    trees = sorted(grazed)
+    state = 'restriction_coverage_incomplete' if report else ('work_buffer_intersected' if trees else 'work_alignment_outside_active_buffers')
+    return {'outcome': state, 'matches': matches, 'trees': trees, 'tree_count': len(trees),
+            'day': q['day'], 'incomplete_trees': report}
+
+
+def trees_along(restrictions, points, day):
+    """Distinct active tree numbers whose protection circle touches any segment.
+
+    Tangent contact counts as an entry, and coordinates/radii compared against the
+    alignment are scale invariant: enlarging circles and the polyline by the same
+    factor leaves the touched tree set unchanged.
+    """
+    aligned = list(zip(points, points[1:]))
+    grazed = set()
+    for row in restrictions:
+        if row['kind'] != 'restriction' or not row['from'] <= day < row['until']:
+            continue
+        if any(distance_sq(row['center'], a, b) <= row['radius_cm'] ** 2 for a, b in aligned):
+            grazed.add(row['tree'])
+    return grazed
 
 
 def diagnose(rows):

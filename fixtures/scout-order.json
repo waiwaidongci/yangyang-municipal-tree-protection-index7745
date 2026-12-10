@@ -1,0 +1,163 @@
+[
+  {
+    "action": "stage-tree-protection-drawings",
+    "data": {
+      "edition": "scout-trees-1",
+      "source": "East drain protection circles for scouting",
+      "entries": [
+        {
+          "id": "willow-row",
+          "revision": 1,
+          "scope": "east-drain-crew",
+          "kind": "restriction",
+          "tree": "willow",
+          "center": [0, 100],
+          "radius_cm": 100,
+          "from": "2026-08-01",
+          "until": "2026-11-01",
+          "plan": "West line tree sheet"
+        },
+        {
+          "id": "willow-row-copy",
+          "revision": 1,
+          "scope": "east-drain-crew",
+          "kind": "restriction",
+          "tree": "willow",
+          "center": [0, 100],
+          "radius_cm": 100,
+          "from": "2026-08-01",
+          "until": "2026-11-01",
+          "plan": "Copied west line tree sheet"
+        },
+        {
+          "id": "elm-row",
+          "revision": 1,
+          "scope": "east-drain-crew",
+          "kind": "restriction",
+          "tree": "elm",
+          "center": [500, 100],
+          "radius_cm": 100,
+          "from": "2026-08-01",
+          "until": "2026-11-01",
+          "plan": "East line tree sheet"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 3,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-tree-protection-index",
+    "data": {
+      "edition": "scout-trees-1",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1,
+      "applied": 3
+    }
+  },
+  {
+    "action": "register-scout-network",
+    "data": {
+      "network": "drain-mouth",
+      "scope": "east-drain-crew",
+      "day": "2026-09-02",
+      "nodes": ["mouth", "site"],
+      "start": "mouth",
+      "goal": "site",
+      "edges": [
+        {
+          "edge": "west",
+          "tail": "mouth",
+          "head": "site",
+          "hours": 1,
+          "alignment": [[-200, 100], [200, 100]]
+        },
+        {
+          "edge": "east",
+          "tail": "mouth",
+          "head": "site",
+          "hours": 1,
+          "alignment": [[300, 100], [700, 100]]
+        },
+        {
+          "edge": "ridge",
+          "tail": "mouth",
+          "head": "site",
+          "hours": 3,
+          "alignment": [[-200, -900], [700, -900]]
+        }
+      ]
+    },
+    "expect": {
+      "nodes": 2,
+      "edges": 3,
+      "created": true
+    }
+  },
+  {
+    "action": "register-scout-regimes",
+    "data": {
+      "network": "drain-mouth",
+      "regimes": [
+        {
+          "regime": "red",
+          "signs": {"mouth": "red", "site": "red"},
+          "closed_edges": ["east"]
+        },
+        {
+          "regime": "blue",
+          "signs": {"mouth": "blue", "site": "blue"},
+          "closed_edges": ["west"]
+        }
+      ]
+    },
+    "expect": {
+      "regimes": 2
+    }
+  },
+  {
+    "action": "open-scout-order",
+    "data": {
+      "scout_order": "drain-order",
+      "network": "drain-mouth",
+      "people_limit": 1,
+      "hours_limit": 1
+    },
+    "expect": {
+      "feasible": true,
+      "status": "open"
+    }
+  },
+  {
+    "action": "submit-scout-ticket",
+    "data": {
+      "scout_order": "drain-order",
+      "edge": "ridge",
+      "departure_color": "red",
+      "arrival_color": "red"
+    },
+    "expect": {
+      "sequence": 1,
+      "edge": "ridge",
+      "hours": 3,
+      "trees": [],
+      "status": "arrived"
+    }
+  },
+  {
+    "action": "read-scout-ticket",
+    "data": {
+      "scout_order": "drain-order",
+      "sequence": 1
+    },
+    "expect": {
+      "edge": "ridge",
+      "trees": [],
+      "promised_makespan_hours": 3
+    }
+  }
+]

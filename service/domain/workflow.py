@@ -1,5 +1,5 @@
 """Expose publication, integrity checking, and contextual reading-room actions."""
-from . import intake, locator, projection, semantics, verify
+from . import intake, locator, projection, scout, semantics, verify
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     projection.setup(db)
     verify.setup(db)
     locator.setup(db)
+    scout.setup(db)
 
 
 ACTIONS = {
@@ -37,6 +38,16 @@ ACTIONS = {
     'open-repair-case': verify.open_case,
     'resolve-repair-case': verify.finish_case,
     'track-recurring-findings': verify.recurring_issues,
+    'register-scout-network': scout.register_network,
+    'register-scout-regimes': scout.register_regimes,
+    'describe-scout-network': scout.describe_network,
+    'open-scout-order': scout.open_order,
+    'read-scout-order': scout.read_order,
+    'submit-scout-ticket': scout.submit_ticket,
+    'read-scout-ticket': scout.read_ticket,
+    'correct-scout-order': scout.correct_order,
 }
 
-REPLAY_ACTIONS = set()
+# Ticket submission is the one write that clients retry over an unreliable network;
+# an Idempotency-Key replays the stored ticket rather than recording hours twice.
+REPLAY_ACTIONS = {'submit-scout-ticket'}

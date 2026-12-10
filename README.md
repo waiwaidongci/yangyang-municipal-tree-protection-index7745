@@ -47,6 +47,7 @@ service/             业务服务包
     projection.py      Fold deliveries into versioned source indexes with per-entity revision fences.
     semantics.py       Reconcile dated tree-protection buffers and check work alignments geometrically.
     verify.py          Compute coverage checks from the durable read model and compare successive reports.
+    scout.py           Synthesize water-regime scout orders, protector plans, road tickets and corrections.
     workflow.py        Expose publication, integrity checking, and contextual reading-room actions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入

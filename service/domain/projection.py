@@ -23,6 +23,16 @@ def setup(db):
         incoming INTEGER NOT NULL, current_revision INTEGER NOT NULL, reason TEXT NOT NULL,
         PRIMARY KEY(generation,entity)
     ) WITHOUT ROWID''')
+    # Bounding boxes of every restriction circle written at each generation.
+    # A coverage index keeps repeated corridor lookups sub-linear in the catalog.
+    db.execute('''CREATE TABLE IF NOT EXISTS restriction_spatial(
+        entity TEXT NOT NULL, generation INTEGER NOT NULL, scope TEXT NOT NULL,
+        tree TEXT NOT NULL, min_x INTEGER NOT NULL, max_x INTEGER NOT NULL,
+        min_y INTEGER NOT NULL, max_y INTEGER NOT NULL, radius_cm INTEGER NOT NULL,
+        PRIMARY KEY(entity,generation)
+    ) WITHOUT ROWID''')
+    db.execute('CREATE INDEX IF NOT EXISTS restriction_spatial_lookup '
+               'ON restriction_spatial(generation,scope,min_x,max_x,min_y,max_y)')
 
 
 def head(db):
@@ -73,6 +83,37 @@ def write(db, number, entity, revision, payload, origin, evidence_revision=None)
     key = semantics.scope(json.loads(payload)) if payload is not None else None
     db.execute('INSERT INTO source_revision VALUES(?,?,?,?,?,?,?)',
                (entity, number, revision, revision if evidence_revision is None else evidence_revision, key, payload, origin))
+    if payload is not None:
+        record = json.loads(payload)
+        if record.get('kind') == 'restriction':
+            center = record['center']
+            radius = record['radius_cm']
+            db.execute('''INSERT INTO restriction_spatial
+                (entity,generation,scope,tree,min_x,max_x,min_y,max_y,radius_cm)
+                VALUES(?,?,?,?,?,?,?,?,?)''',
+                       (entity, number, key, record['tree'], center[0] - radius, center[0] + radius,
+                        center[1] - radius, center[1] + radius, radius))
+
+
+def spatial_candidates(db, number, scope, points):
+    """Restriction entity ids whose bounding box meets the alignment envelope.
+
+    The box test is only a prefilter; the exact segment/circle distance is still
+    recomputed from the authoritative read model. The envelope is widened by the
+    largest catalog radius so circles centered outside the polyline box but still
+    reaching it remain candidates. Tombstones have no spatial row, so withdrawn
+    circles drop out automatically.
+    """
+    min_x = min(point[0] for point in points)
+    max_x = max(point[0] for point in points)
+    min_y = min(point[1] for point in points)
+    max_y = max(point[1] for point in points)
+    reach = db.execute('SELECT COALESCE(MAX(radius_cm),0) AS reach FROM restriction_spatial '
+                       'WHERE generation<=? AND scope=?', (number, scope)).fetchone()['reach']
+    rows = db.execute('''SELECT entity FROM restriction_spatial
+        WHERE generation<=? AND scope=? AND max_x>=? AND min_x<=? AND max_y>=? AND min_y<=?''',
+                      (number, scope, min_x - reach, max_x + reach, min_y - reach, max_y + reach)).fetchall()
+    return {row['entity'] for row in rows}
 
 
 def project(db, data):
