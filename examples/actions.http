@@ -1,0 +1,226 @@
+@base = http://127.0.0.1:20004
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-tree-protection-drawings
+Content-Type: application/json
+
+{
+  "edition": "intake-one",
+  "source": "East Drain reserve alignment plans",
+  "entries": [
+    {
+      "id": "rowan-8-register",
+      "revision": 1,
+      "scope": "east-drain-crew",
+      "kind": "register",
+      "tree": "rowan-8",
+      "center": [
+        0,
+        0
+      ],
+      "radius_cm": 450,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "East Drain register 8"
+    },
+    {
+      "id": "rowan-8-contractor",
+      "revision": 1,
+      "scope": "east-drain-crew",
+      "kind": "restriction",
+      "tree": "rowan-8",
+      "center": [
+        60,
+        0
+      ],
+      "radius_cm": 450,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "Pipe crossing drawing 2"
+    },
+    {
+      "id": "bad-radius",
+      "revision": 1,
+      "scope": "east-drain-crew",
+      "kind": "register",
+      "tree": "rowan-8",
+      "center": [
+        0,
+        0
+      ],
+      "radius_cm": -100,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "East Drain register 8"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/source-rejections
+Content-Type: application/json
+
+{
+  "edition": "intake-one"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/publish-tree-protection-index
+Content-Type: application/json
+
+{
+  "edition": "intake-one",
+  "expected_generation": 0
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/check-tree-work-buffer
+Content-Type: application/json
+
+{
+  "scope": "east-drain-crew",
+  "day": "2026-09-02",
+  "alignment": [
+    [
+      -600,
+      445
+    ],
+    [
+      600,
+      445
+    ]
+  ]
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/check-tree-perimeter-coverage
+Content-Type: application/json
+
+{
+  "scope": "east-drain-crew"
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/record-tree-work-query
+Content-Type: application/json
+
+{
+  "trace": "desk-reference",
+  "query": {
+    "scope": "east-drain-crew",
+    "day": "2026-09-02",
+    "alignment": [
+      [
+        -600,
+        445
+      ],
+      [
+        600,
+        445
+      ]
+    ]
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/open-repair-case
+Content-Type: application/json
+
+{
+  "case": "source-correction",
+  "owner": "records-editor",
+  "report": 1,
+  "note": "Compare the conflicting interval against its source sheet"
+}
+
+###
+
+# 8. Expected HTTP 409
+POST {{base}}/v1/actions/resolve-repair-case
+Content-Type: application/json
+
+{
+  "case": "source-correction",
+  "report": 1,
+  "resolution": "Awaiting revision"
+}
+
+###
+
+# 9. Expected HTTP 200
+POST {{base}}/v1/actions/stage-tree-protection-drawings
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "source": "East Drain reserve alignment plans correction",
+  "entries": [
+    {
+      "id": "rowan-8-contractor",
+      "revision": 2,
+      "scope": "east-drain-crew",
+      "kind": "restriction",
+      "tree": "rowan-8",
+      "center": [
+        60,
+        0
+      ],
+      "radius_cm": 510,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "Pipe crossing drawing 2"
+    }
+  ]
+}
+
+###
+
+# 10. Expected HTTP 200
+POST {{base}}/v1/actions/preview-source-correction
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "scope": "east-drain-crew"
+}
+
+###
+
+# 11. Expected HTTP 200
+POST {{base}}/v1/actions/publish-tree-protection-index
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "expected_generation": 1
+}
+
+###
+
+# 12. Expected HTTP 200
+POST {{base}}/v1/actions/check-tree-perimeter-coverage
+Content-Type: application/json
+
+{
+  "scope": "east-drain-crew"
+}

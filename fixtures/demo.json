@@ -1,0 +1,276 @@
+[
+  {
+    "action": "stage-tree-protection-drawings",
+    "data": {
+      "edition": "intake-one",
+      "source": "East Drain reserve alignment plans",
+      "entries": [
+        {
+          "id": "rowan-8-register",
+          "revision": 1,
+          "scope": "east-drain-crew",
+          "kind": "register",
+          "tree": "rowan-8",
+          "center": [
+            0,
+            0
+          ],
+          "radius_cm": 450,
+          "from": "2026-08-02",
+          "until": "2026-10-15",
+          "plan": "East Drain register 8"
+        },
+        {
+          "id": "rowan-8-contractor",
+          "revision": 1,
+          "scope": "east-drain-crew",
+          "kind": "restriction",
+          "tree": "rowan-8",
+          "center": [
+            60,
+            0
+          ],
+          "radius_cm": 450,
+          "from": "2026-08-02",
+          "until": "2026-10-15",
+          "plan": "Pipe crossing drawing 2"
+        },
+        {
+          "id": "bad-radius",
+          "revision": 1,
+          "scope": "east-drain-crew",
+          "kind": "register",
+          "tree": "rowan-8",
+          "center": [
+            0,
+            0
+          ],
+          "radius_cm": -100,
+          "from": "2026-08-02",
+          "until": "2026-10-15",
+          "plan": "East Drain register 8"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2,
+      "rejected": 1
+    }
+  },
+  {
+    "action": "source-rejections",
+    "data": {
+      "edition": "intake-one"
+    },
+    "expect": {
+      "rejected": 1
+    }
+  },
+  {
+    "action": "publish-tree-protection-index",
+    "data": {
+      "edition": "intake-one",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1,
+      "applied": 2
+    }
+  },
+  {
+    "action": "check-tree-work-buffer",
+    "data": {
+      "scope": "east-drain-crew",
+      "day": "2026-09-02",
+      "alignment": [
+        [
+          -600,
+          445
+        ],
+        [
+          600,
+          445
+        ]
+      ]
+    },
+    "expect": {
+      "outcome": "restriction_coverage_incomplete",
+      "scope": "east-drain-crew",
+      "generation": 1
+    }
+  },
+  {
+    "action": "check-tree-perimeter-coverage",
+    "data": {
+      "scope": "east-drain-crew"
+    },
+    "expect": {
+      "status": "degraded",
+      "violations": 1,
+      "generation": 1
+    }
+  },
+  {
+    "action": "record-tree-work-query",
+    "data": {
+      "trace": "desk-reference",
+      "query": {
+        "scope": "east-drain-crew",
+        "day": "2026-09-02",
+        "alignment": [
+          [
+            -600,
+            445
+          ],
+          [
+            600,
+            445
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "outcome": "restriction_coverage_incomplete"
+    }
+  },
+  {
+    "action": "open-repair-case",
+    "data": {
+      "case": "source-correction",
+      "owner": "records-editor",
+      "report": 1,
+      "note": "Compare the conflicting interval against its source sheet"
+    },
+    "expect": {
+      "created": true
+    }
+  },
+  {
+    "action": "resolve-repair-case",
+    "data": {
+      "case": "source-correction",
+      "report": 1,
+      "resolution": "Awaiting revision"
+    },
+    "error": 409
+  },
+  {
+    "action": "stage-tree-protection-drawings",
+    "data": {
+      "edition": "intake-two",
+      "source": "East Drain reserve alignment plans correction",
+      "entries": [
+        {
+          "id": "rowan-8-contractor",
+          "revision": 2,
+          "scope": "east-drain-crew",
+          "kind": "restriction",
+          "tree": "rowan-8",
+          "center": [
+            60,
+            0
+          ],
+          "radius_cm": 510,
+          "from": "2026-08-02",
+          "until": "2026-10-15",
+          "plan": "Pipe crossing drawing 2"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 1,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "preview-source-correction",
+    "data": {
+      "edition": "intake-two",
+      "scope": "east-drain-crew"
+    },
+    "expect": {
+      "cleared_locations": [
+        "rowan-8/2026-08-02"
+      ]
+    }
+  },
+  {
+    "action": "publish-tree-protection-index",
+    "data": {
+      "edition": "intake-two",
+      "expected_generation": 1
+    },
+    "expect": {
+      "generation": 2,
+      "applied": 1
+    }
+  },
+  {
+    "action": "check-tree-perimeter-coverage",
+    "data": {
+      "scope": "east-drain-crew"
+    },
+    "expect": {
+      "status": "clear",
+      "violations": 0,
+      "generation": 2
+    }
+  },
+  {
+    "action": "check-tree-work-buffer",
+    "data": {
+      "scope": "east-drain-crew",
+      "day": "2026-09-02",
+      "alignment": [
+        [
+          -600,
+          445
+        ],
+        [
+          600,
+          445
+        ]
+      ]
+    },
+    "expect": {
+      "outcome": "work_buffer_intersected",
+      "scope": "east-drain-crew",
+      "generation": 2
+    }
+  },
+  {
+    "action": "replay-reading-trace",
+    "data": {
+      "trace": "desk-reference"
+    },
+    "expect": {
+      "changed": true,
+      "outcome": "work_buffer_intersected"
+    }
+  },
+  {
+    "action": "resolve-repair-case",
+    "data": {
+      "case": "source-correction",
+      "report": 2,
+      "resolution": "New source clears the reported window"
+    },
+    "expect": {
+      "status": "resolved",
+      "report": 2
+    }
+  },
+  {
+    "action": "review-reading-trace",
+    "data": {
+      "trace": "desk-reference",
+      "expected_generation": 2,
+      "examiner": "records-editor",
+      "note": "The latest state was compared with the amended sheet",
+      "report": 2
+    },
+    "expect": {
+      "review_sequence": 1
+    }
+  }
+]

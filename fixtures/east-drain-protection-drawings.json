@@ -1,0 +1,51 @@
+{
+  "edition": "intake-one",
+  "source": "East Drain reserve alignment plans",
+  "entries": [
+    {
+      "id": "rowan-8-register",
+      "revision": 1,
+      "scope": "east-drain-crew",
+      "kind": "register",
+      "tree": "rowan-8",
+      "center": [
+        0,
+        0
+      ],
+      "radius_cm": 450,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "East Drain register 8"
+    },
+    {
+      "id": "rowan-8-contractor",
+      "revision": 1,
+      "scope": "east-drain-crew",
+      "kind": "restriction",
+      "tree": "rowan-8",
+      "center": [
+        60,
+        0
+      ],
+      "radius_cm": 450,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "Pipe crossing drawing 2"
+    },
+    {
+      "id": "bad-radius",
+      "revision": 1,
+      "scope": "east-drain-crew",
+      "kind": "register",
+      "tree": "rowan-8",
+      "center": [
+        0,
+        0
+      ],
+      "radius_cm": -100,
+      "from": "2026-08-02",
+      "until": "2026-10-15",
+      "plan": "East Drain register 8"
+    }
+  ]
+}
